@@ -17,9 +17,9 @@
             </h1>
             <p>Acesse sua conta para jogar ou contratar.</p>
             
-            <form onsubmit="event.preventDefault(); realizarLogin();">
-                <input type="email" placeholder="E-mail" class="input-field" required value="admin@findplayer.com">
-                <input type="password" placeholder="Senha" class="input-field" required value="123456">
+            <form onsubmit="event.preventDefault(); tentarFazerLogin();">
+                <input type="email" id="login-email" placeholder="E-mail" class="input-field" required>
+                <input type="password" id="login-senha" placeholder="Senha" class="input-field" required>
                 
                 <button class="btn btn-primary">Entrar</button>
             </form>
@@ -33,12 +33,16 @@
             <h1>Crie sua Conta</h1>
             <p>Junte-se à maior comunidade de futebol amador.</p>
             
-            <form onsubmit="event.preventDefault(); realizarLogin();">
-                <input type="text" placeholder="Nome Completo" class="input-field" required>
-                <input type="email" placeholder="E-mail" class="input-field" required>
-                <input type="tel" placeholder="WhatsApp" class="input-field" required>
-                <input type="password" placeholder="Crie uma Senha" class="input-field" required>
-                
+            <form onsubmit="event.preventDefault(); criarNovaConta();">
+                <input type="text" id="cad-nome" placeholder="Nome Completo" class="input-field" required>
+                <input type="email" id="cad-email" placeholder="E-mail" class="input-field" required>
+                <input type="password" id="cad-senha" placeholder="Crie uma Senha" class="input-field" required>
+                <label style="text-align:left; display:block; color:#aaa; font-size:0.9em; margin-bottom:5px;">Sou principalmente:</label>
+                <select id="cad-tipo" class="input-field">
+                    <option value="jogador">Jogador</option>
+                    <option value="contratante">Contratante</option>
+                </select>
+
                 <button class="btn btn-primary">Criar Conta Grátis</button>
             </form>
             
@@ -51,22 +55,22 @@
 
     <div id="intro-screen" class="intro-container" style="display: none;">
         <div class="intro-box">
-            <h1>Bem-vindo!</h1>
-            <p>Como deseja acessar hoje?</p>
+            <h1>Olá, <span id="welcome-name">Usuário</span>!</h1>
+            <p>O que vamos fazer hoje?</p>
             
             <div class="intro-buttons">
-                <button class="btn-intro" onclick="entrarNoSite('jogador')">
+                <button class="btn-intro" onclick="irParaApp('jogador')">
                     🏃 Sou Jogador <small>Quero encontrar jogos</small>
                 </button>
-                <button class="btn-intro" onclick="entrarNoSite('contratante')">
+                <button class="btn-intro" onclick="irParaApp('contratante')">
                     📋 Sou Contratante <small>Quero organizar partidas</small>
                 </button>
-                <button class="btn-intro support" onclick="entrarNoSite('suporte')">
+                <button class="btn-intro support" onclick="irParaApp('suporte')">
                     🎧 Suporte <small>Preciso de ajuda ou enviar feedback</small>
                 </button>
             </div>
             <br>
-            <small style="color: var(--text-muted); cursor:pointer;" onclick="location.reload()">← Sair / Trocar Conta</small>
+            <small style="color: var(--text-muted); cursor:pointer;" onclick="fazerLogout()">← Sair da Conta</small>
         </div>
     </div>
 
@@ -94,7 +98,7 @@
                     </button>
                 </div>
             </div>
-            <button onclick="location.reload()" class="btn-sair">Sair</button>
+            <button onclick="fazerLogout()" class="btn-sair">Sair</button>
         </nav>
 
         <div class="container">
@@ -108,89 +112,133 @@
                 <div class="panel-box">
                     <h3>📢 Meus Jogos Criados</h3>
                     <p>Gerencie quem se candidatou às suas partidas.</p>
-                    
-                    <div id="my-games-list">
-                        </div>
-                    
+                    <div id="my-games-list"></div>
                     <br>
                     <button class="btn btn-primary" onclick="abrirModalCriarJogo()">+ Criar Novo Jogo</button>
                 </div>
 
-                <h2 class="section-title">🔍 Mercado da Bola (Buscar Jogadores)</h2>
+                <h2 class="section-title">🔍 Mercado da Bola</h2>
                 <input type="text" id="busca-jogador" class="search-input input-field" 
-                        placeholder="Filtrar por posição (ex: Goleiro) ou nome..." 
+                        placeholder="Filtrar por posição ou nome..." 
                         oninput="filtrarJogadores()">
                 <div class="grid" id="players-market"></div>
             </div>
 
             <div id="perfil" class="tab-content">
-                <h2 class="section-title">Meu Perfil de Atleta</h2>
-                <div class="card">
-                    <div class="player-header">
-                        <div class="avatar" id="meu-avatar">VC</div>
-                        <div>
-                            <h2 style="margin:0; color:var(--text-main);" id="nome-exibicao-perfil">Seu Nome</h2>
-                            <span class="badge" id="posicao-exibicao-perfil">Meio-Campo</span>
-                            
-                            <div style="margin-top: 5px;">
-                                <label for="upload-foto" class="btn btn-outline btn-small" style="cursor: pointer; display:inline-block;">📷 Alterar Foto</label>
-                                <input type="file" id="upload-foto" accept="image/*" style="display: none;" onchange="carregarFotoPerfil(event)">
+                <h2 class="section-title">Painel do Atleta</h2>
+                
+                <div class="profile-dashboard">
+                    
+                    <div class="profile-card-hero">
+                        <div class="profile-rating-badge" id="profile-rating-display">5.0 ★</div>
+                        <div class="profile-avatar-large" id="meu-avatar-hero">
                             </div>
+                        <h2 id="nome-hero" style="margin: 10px 0 5px 0;">Nome</h2>
+                        <span class="badge" id="posicao-hero" style="font-size: 1em;">Posição</span>
+                        
+                        <div style="margin-top: 20px; text-align: left; font-size: 0.9em; color: #aaa;">
+                            <p><strong>Idade:</strong> <span id="info-idade">20</span> anos</p>
+                            <p><strong>Pé:</strong> <span id="info-pe">Direito</span></p>
+                            <p><strong>Status:</strong> <span id="info-status" style="color:var(--neon-accent)">Disponível</span></p>
                         </div>
                     </div>
-                    
-                    <form onsubmit="event.preventDefault(); salvarPerfil();">
-                        <label>Nome Completo</label>
-                        <input type="text" id="input-nome-perfil" class="input-field" placeholder="Digite seu nome">
-                        
-                        <label>Posição Principal</label>
-                        <select id="select-posicao-perfil" class="input-field">
-                            <option>Goleiro</option>
-                            <option>Zagueiro</option>
-                            <option>Lateral</option>
-                            <option>Meio-Campo</option>
-                            <option>Atacante</option>
-                        </select>
-                        
-                        <button class="btn btn-primary">Salvar Alterações</button>
-                    </form>
 
-                    <h3 style="margin-top: 30px; color:var(--text-main);">🔔 Minhas Notificações</h3>
-                    <div id="notifications-list"></div>
+                    <div>
+                        <h3 style="margin-top:0;">Temporada Atual</h3>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span class="stat-value" id="stat-jogos">0</span>
+                                <span class="stat-label">Jogos</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="stat-gols">0</span>
+                                <span class="stat-label">Gols/Def</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="stat-mvp">0</span>
+                                <span class="stat-label">MVP 🏆</span>
+                            </div>
+                        </div>
+
+                        <h3>📜 Propostas de Jogo</h3>
+                        <div id="notifications-list"></div>
+
+                        <button class="btn btn-secondary" onclick="alternarEdicaoPerfil()" style="margin-top: 20px;">⚙️ Editar Meus Dados</button>
+                        
+                        <div id="form-editar-perfil" style="display:none; margin-top:20px; background:var(--bg-card); padding:20px; border-radius:10px; border:1px solid #333;">
+                            <form onsubmit="event.preventDefault(); salvarPerfil();">
+                                <label>Nome Completo</label>
+                                <input type="text" id="input-nome-perfil" class="input-field">
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div>
+                                        <label>Posição</label>
+                                        <select id="select-posicao-perfil" class="input-field">
+                                            <option>Goleiro</option>
+                                            <option>Zagueiro</option>
+                                            <option>Lateral</option>
+                                            <option>Meio-Campo</option>
+                                            <option>Atacante</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label>Idade</label>
+                                        <input type="number" id="input-idade-perfil" class="input-field" min="10" max="100">
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div>
+                                        <label>Pé Dominante</label>
+                                        <select id="select-pe-perfil" class="input-field">
+                                            <option>Direito</option>
+                                            <option>Esquerdo</option>
+                                            <option>Ambidestro</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label>Status</label>
+                                        <select id="select-status-perfil" class="input-field">
+                                            <option value="Disponível">🟢 Disponível</option>
+                                            <option value="Indisponível">🔴 Indisponível</option>
+                                            <option value="Em recuperação">🟡 Em recuperação</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <label style="display:block; margin-bottom: 10px; margin-top: 10px;">Foto de Perfil</label>
+                                <label for="upload-foto-edit" class="btn btn-outline btn-small" style="width:100%; cursor: pointer; text-align:center; margin-top:0;">📷 Alterar Foto</label>
+                                <input type="file" id="upload-foto-edit" accept="image/*" style="display: none;" onchange="carregarFotoPerfil(event)">
+
+                                <button class="btn btn-primary" style="margin-top: 20px;">Salvar Alterações</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <div id="suporte" class="tab-content">
-                <h2 class="section-title">Central de Suporte e Críticas</h2>
+                <h2 class="section-title">Suporte e Ajuda</h2>
                 <div class="card">
                     <h3>Envie sua mensagem</h3>
-                    <p style="color: var(--text-muted); font-size: 0.9em;">Sua mensagem ficará salva no histórico.</p>
-                    
                     <form onsubmit="event.preventDefault(); salvarArquivoSuporte();">
-                        <label>Tipo de Contato</label>
+                        <label>Tipo</label>
                         <select id="tipo-suporte" class="input-field">
                             <option value="critica">Crítica</option>
                             <option value="sugestao">Sugestão</option>
-                            <option value="bug">Relatar Erro (Bug)</option>
-                            <option value="denuncia">Denúncia de Jogador</option>
+                            <option value="bug">Bug</option>
+                            <option value="denuncia">Denúncia</option>
                         </select>
-                        
                         <label>Assunto</label>
-                        <input type="text" id="assunto-suporte" placeholder="Resumo do problema..." class="input-field" required>
-
-                        <label>Mensagem Detalhada</label>
-                        <textarea id="msg-suporte" rows="5" class="input-field" placeholder="Descreva aqui o que aconteceu..." required></textarea>
-                        
-                        <button type="submit" class="btn btn-primary">💾 Enviar Mensagem</button>
+                        <input type="text" id="assunto-suporte" class="input-field" required>
+                        <label>Mensagem</label>
+                        <textarea id="msg-suporte" rows="5" class="input-field" required></textarea>
+                        <button type="submit" class="btn btn-primary">Enviar</button>
                     </form>
-                    <div id="feedback-area"></div>
                 </div>
-
                 <div class="card">
-                    <h3>Histórico Recente</h3>
-                    <div id="historico-suporte">
-                        Nenhuma mensagem enviada recentemente.
-                    </div>
+                    <h3>Histórico</h3>
+                    <div id="historico-suporte">Nenhuma mensagem.</div>
                 </div>
             </div>
 
